@@ -175,3 +175,7 @@ AGPL-3.0, including its source code.
 
 "DialDrop" is a trademark of the project owner; the license covers the code,
 not the name.
+
+## AI Disclosure
+
+This project is created and maintained with assistance from Qwen4.
