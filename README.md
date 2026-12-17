@@ -4,8 +4,8 @@
 
 Type your contact details into DialDrop, hit **Show QR**, and point someone's
 phone camera at the screen. iOS and Android natively pop up "Add Contact" with
-your info — the QR encodes a [MECARD](https://github.com/me-card/me-card)
-string, so the scanner never installs anything and never visits a website.
+your info — the QR encodes a vCard 3.0 string, the same format as the .vcf
+download, so the scanner never installs anything and never visits a website.
 
 DialDrop is a 100% static site: no server, no API, no database, no cookies,
 no analytics. Your contact data lives only in your browser and in the QR code
@@ -14,14 +14,14 @@ no analytics. Your contact data lives only in your browser and in the QR code
 ## How it works
 
 ```
-You type a contact  →  DialDrop encodes MECARD in a QR  →  scanner's camera
-                                                              ↓
+You type a contact  →  DialDrop encodes a vCard 3.0 in a QR  →  scanner's camera
+                                                                  ↓
                                    iOS / Android native "Add Contact" prompt
 ```
 
-- **QR payload**: `MECARD:N;TN;EMAIL;ADR;ORG;TITLE;NOTE;URL;END:` with proper
-  escaping of `:`, `;`, `,`, `"`, `\` and newlines. Empty fields are skipped,
-  so there are never dangling separators.
+- **QR payload**: a vCard 3.0 card (`BEGIN:VCARD` … `END:VCARD`) with CRLF
+  line endings, structured `N:` plus `FN:`, labeled `TEL`/`EMAIL`, and proper
+  escaping of `\`, `;`, `,` and newlines. Empty fields are skipped.
 - **Download .vcf**: a vCard 3.0 file generated entirely client-side via a
   Blob URL — works on any static host.
 - **Share link**: the contact is serialized into URL query params
@@ -140,13 +140,13 @@ site, `next.config.ts` adds the repo name as the `basePath`. A
 
 | Output     | Format               | Used for                        |
 | ---------- | -------------------- | ------------------------------- |
-| QR code    | MECARD               | Native "Add Contact" on scan    |
+| QR code    | vCard 3.0 (RFC 2426) | Native "Add Contact" on scan    |
 | Download   | vCard 3.0 (RFC 2426) | `.vcf` import on any device     |
 | Share link | URL query params     | Restoring a profile in DialDrop |
 
-Note: MECARD has no field for phone/email _labels_, so labels are carried in
-the vCard download and the share link; the QR encodes the numbers/addresses
-themselves (repeated `TN`/`EMAIL` fields for multiple entries).
+Note: the QR encodes the exact same vCard 3.0 text as the .vcf download —
+labels, multiple numbers, organization and job title included — so scanning
+and importing a file produce identical contacts.
 
 ## Roadmap (v2 — hooks left, not built)
 

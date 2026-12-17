@@ -10,9 +10,8 @@ import {
   XIcon,
 } from "lucide-react";
 
-import { slugifyName, trimmed, type Contact } from "@/lib/contact";
-import { buildMechard } from "@/lib/mecard";
-import { vCardBlobUrl } from "@/lib/vcard";
+import { hasContent, slugifyName, trimmed, type Contact } from "@/lib/contact";
+import { buildVCard, vCardBlobUrl } from "@/lib/vcard";
 import { buildShareUrl } from "@/lib/url";
 import { contactToText, copyText } from "@/lib/text";
 import { Button } from "@/components/ui/button";
@@ -41,19 +40,19 @@ export function QrModal({ open, onOpenChange, contact }: QrModalProps) {
   const [copied, setCopied] = React.useState<CopiedAction>(null);
 
   const clean = React.useMemo(() => trimmed(contact), [contact]);
-  const mecard = React.useMemo(() => buildMechard(clean), [clean]);
+  const vcardText = React.useMemo(() => buildVCard(clean), [clean]);
 
   React.useEffect(() => {
-    if (!open || !mecard) return;
+    if (!open || !hasContent(clean)) return;
     let active = true;
-    QRCode.toDataURL(mecard, {
+    QRCode.toDataURL(vcardText, {
       errorCorrectionLevel: "M",
       margin: 2,
       width: 720,
       color: { dark: "#000000", light: "#ffffff" },
     })
       .then((url) => {
-        if (active) setQr({ source: mecard, url });
+        if (active) setQr({ source: vcardText, url });
       })
       .catch(() => {
         if (active) setQr(null);
@@ -61,11 +60,11 @@ export function QrModal({ open, onOpenChange, contact }: QrModalProps) {
     return () => {
       active = false;
     };
-  }, [open, mecard]);
+  }, [open, vcardText, clean]);
 
   // Only show the QR when it was generated for the current payload, so a
   // stale image never flashes while a new one renders.
-  const qrUrl = qr && qr.source === mecard ? qr.url : null;
+  const qrUrl = qr && qr.source === vcardText ? qr.url : null;
 
   const flashCopied = (action: Exclude<CopiedAction, null>) => {
     setCopied(action);
@@ -115,7 +114,7 @@ export function QrModal({ open, onOpenChange, contact }: QrModalProps) {
               />
             ) : (
               <div className="flex size-[min(72vw,52vh)] items-center justify-center text-black sm:size-[min(56vh,420px)]">
-                {mecard ? (
+                {hasContent(clean) ? (
                   <p className="text-sm">Generating…</p>
                 ) : (
                   <p className="text-center text-sm">

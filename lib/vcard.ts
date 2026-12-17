@@ -27,7 +27,13 @@ export function buildVCard(contact: Contact): string {
   const lines: string[] = ["BEGIN:VCARD", "VERSION:3.0"];
 
   const name = contact.name.trim();
-  if (name) lines.push(`FN:${escapeVCardValue(name)}`);
+  if (name) {
+    const cut = name.lastIndexOf(" ");
+    const last = cut > 0 ? name.slice(cut + 1) : name;
+    const first = cut > 0 ? name.slice(0, cut) : "";
+    lines.push(`N:${escapeVCardValue(last)};${escapeVCardValue(first)};;;`);
+    lines.push(`FN:${escapeVCardValue(name)}`);
+  }
 
   const company = contact.company.trim();
   if (company) lines.push(`ORG:${escapeVCardValue(company)}`);
